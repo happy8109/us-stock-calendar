@@ -1,5 +1,11 @@
-import type { HolidayEvent, LocaleDictionary } from '../types/holiday.js';
+import type {
+  CalendarAlarmConfig,
+  HolidayEvent,
+  LocaleDictionary,
+} from '../types/holiday.js';
 import {
+  buildEarlyCloseEndLocation,
+  buildEarlyCloseEndTitle,
   buildEventDescription,
   buildEventLocation,
   buildEventTitle,
@@ -87,19 +93,38 @@ function formatLocalDateTime(dateStr: string, timeStr: string): string {
   return `${dateStr.replace(/-/g, '')}T${timeStr.replace(/:/g, '')}00`;
 }
 
+function buildAlarmLines(triggers: string[] | undefined, description: string): string[] {
+  if (!triggers || triggers.length === 0) {
+    return [];
+  }
+  const escapedDesc = escapeIcsText(description);
+  const result: string[] = [];
+  for (const trigger of triggers) {
+    result.push(
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `TRIGGER:${trigger}`,
+      `DESCRIPTION:${escapedDesc}`,
+      'END:VALARM',
+    );
+  }
+  return result;
+}
+
 /**
  * 生成符合 RFC 5545 规范、适配 iPhone 日历订阅的 .ics 文本：
- * - 使用带 VTIMEZONE 的精确时段（蓝色竖条 + 全球本地时区自动换算）；
- * - 全天休市覆盖 09:30–16:00 ET；提前收盘覆盖当日半日交易时段 09:30–13:00 ET；
- * - 精简 SUMMARY 防止窄屏截断，并通过 LOCATION 第二行副标题补充说明。
+ * - 使用带 VTIMEZONE 的单点定时节点（保留蓝色竖条、全球本地时区自动换算、绝不跨午夜拆分）；
+ * - 精简 SUMMARY 防止窄屏截断，并通过 LOCATION 第二行副标题补充说明；
+ * - 支持按事件类型配置 VALARM 通知提前量。
  */
 export function generateIcsCalendar(params: {
   holidays: HolidayEvent[];
   locale: LocaleDictionary;
   updatedAt: string;
   yearSuffix?: number;
+  alarms?: CalendarAlarmConfig;
 }): string {
-  const { holidays, locale, updatedAt, yearSuffix } = params;
+  const { holidays, locale, updatedAt, yearSuffix, alarms } = params;
   const calName = yearSuffix ? `${locale.calendarName} (${yearSuffix})` : locale.calendarName;
   const dtStamp = formatUtcTimestamp(updatedAt);
 
@@ -118,27 +143,53 @@ export function generateIcsCalendar(params: {
   ];
 
   for (const event of holidays) {
-    const startEt = event.regularOpenEt;
-    const endEt =
-      event.type === 'EARLY_CLOSE' ? (event.actualCloseEt ?? '13:00') : event.regularCloseEt;
+    const openDt = formatLocalDateTime(event.date, event.regularOpenEt);
     const summary = buildEventTitle(event, locale);
     const location = buildEventLocation(event, locale);
     const description = buildEventDescription(event, locale);
+    const primaryTriggers =
+      event.type === 'EARLY_CLOSE' ? alarms?.earlyCloseOpen : alarms?.fullClose;
 
+    // 单点开盘锚点（DTSTART = DTEND = 09:30 ET），保留蓝色竖条且绝不跨午夜拆分
     lines.push(
       'BEGIN:VEVENT',
       `UID:${event.id}@us-stock-calendar`,
       `DTSTAMP:${dtStamp}`,
-      `DTSTART;TZID=America/New_York:${formatLocalDateTime(event.date, startEt)}`,
-      `DTEND;TZID=America/New_York:${formatLocalDateTime(event.date, endEt)}`,
+      `DTSTART;TZID=America/New_York:${openDt}`,
+      `DTEND;TZID=America/New_York:${openDt}`,
       `SUMMARY:${escapeIcsText(summary)}`,
       `LOCATION:${escapeIcsText(location)}`,
       `DESCRIPTION:${escapeIcsText(description)}`,
       'TRANSP:TRANSPARENT',
       'STATUS:CONFIRMED',
       'CATEGORIES:US Stock Market,Holiday',
+      ...buildAlarmLines(primaryTriggers, summary),
       'END:VEVENT',
     );
+
+    // 提前收盘日额外增加一条收盘结束时间节点（如美东 13:00 -> 北京次日 02:00）
+    if (event.type === 'EARLY_CLOSE') {
+      const closeEt = event.actualCloseEt ?? '13:00';
+      const closeDt = formatLocalDateTime(event.date, closeEt);
+      const endSummary = buildEarlyCloseEndTitle(event, locale);
+      const endLocation = buildEarlyCloseEndLocation(event, locale);
+
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${event.id}-CLOSE@us-stock-calendar`,
+        `DTSTAMP:${dtStamp}`,
+        `DTSTART;TZID=America/New_York:${closeDt}`,
+        `DTEND;TZID=America/New_York:${closeDt}`,
+        `SUMMARY:${escapeIcsText(endSummary)}`,
+        `LOCATION:${escapeIcsText(endLocation)}`,
+        `DESCRIPTION:${escapeIcsText(description)}`,
+        'TRANSP:TRANSPARENT',
+        'STATUS:CONFIRMED',
+        'CATEGORIES:US Stock Market,Holiday',
+        ...buildAlarmLines(alarms?.earlyCloseEnd, endSummary),
+        'END:VEVENT',
+      );
+    }
   }
 
   lines.push('END:VCALENDAR');

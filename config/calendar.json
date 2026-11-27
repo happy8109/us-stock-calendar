@@ -1,0 +1,7 @@
+{
+  "alarms": {
+    "fullClose": ["-PT12H"],
+    "earlyCloseOpen": ["-PT30M"],
+    "earlyCloseEnd": ["-PT30M"]
+  }
+}

@@ -9,11 +9,15 @@
   },
   "titleTemplates": {
     "FULL_CLOSE": "美股休市 · {name}",
-    "EARLY_CLOSE": "美股半日交易 · {name}"
+    "EARLY_CLOSE": "美股半日开盘 · {name}"
   },
   "locationTemplates": {
-    "FULL_CLOSE": "全天休市（美东 {etDateShort} {openEt}–{closeRegularEt}）",
-    "EARLY_CLOSE": "美东 {etDateShort} {closeEt} 提前收盘"
+    "FULL_CLOSE": "全天休市",
+    "EARLY_CLOSE": "交易 {bjStartTime} UTC+8（开盘）"
+  },
+  "earlyCloseEnd": {
+    "title": "美股提前收盘 · {name}",
+    "location": "半日交易 {bjEarlyEndTime} UTC+8（收盘）"
   },
   "descriptionLabels": {
     "statusPrefix": "状态",

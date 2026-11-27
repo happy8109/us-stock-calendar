@@ -88,6 +88,11 @@ test('generateIcsCalendar outputs RFC 5545 timed events, VTIMEZONE, LOCATION sub
     holidays: SAMPLE_SNAPSHOT.holidays,
     locale: zhCn,
     updatedAt: SAMPLE_SNAPSHOT.updatedAt,
+    alarms: {
+      fullClose: ['-PT12H'],
+      earlyCloseOpen: ['-PT30M'],
+      earlyCloseEnd: ['-PT30M'],
+    },
   });
 
   // CRLF line endings
@@ -97,19 +102,28 @@ test('generateIcsCalendar outputs RFC 5545 timed events, VTIMEZONE, LOCATION sub
   const unfolded = ics.replace(/\r\n /g, '');
   assert.ok(unfolded.includes('BEGIN:VTIMEZONE'));
   assert.ok(unfolded.includes('TZID:America/New_York'));
+  // Full close: single point at 09:30 ET (no cross-midnight split)
   assert.ok(unfolded.includes('UID:2026-11-26-THANKSGIVING@us-stock-calendar'));
   assert.ok(unfolded.includes('DTSTART;TZID=America/New_York:20261126T093000'));
-  assert.ok(unfolded.includes('DTEND;TZID=America/New_York:20261126T160000'));
+  assert.ok(unfolded.includes('DTEND;TZID=America/New_York:20261126T093000'));
   assert.ok(unfolded.includes('SUMMARY:美股休市 · 感恩节'));
-  assert.ok(unfolded.includes('LOCATION:全天休市（美东 11-26 09:30–16:00）'));
+  assert.ok(unfolded.includes('LOCATION:全天休市'));
   assert.ok(unfolded.includes('2026-11-26 22:30 - 2026-11-27 05:00'));
 
-  // Early close uses actual half-day trading window (09:30-13:00 ET) + concise title + LOCATION
+  // Early close: opening anchor at 09:30 ET + separate closing anchor at 13:00 ET
+  assert.ok(unfolded.includes('UID:2026-11-27-EARLY_CLOSE_BLACK_FRIDAY@us-stock-calendar'));
   assert.ok(unfolded.includes('DTSTART;TZID=America/New_York:20261127T093000'));
+  assert.ok(unfolded.includes('DTEND;TZID=America/New_York:20261127T093000'));
+  assert.ok(unfolded.includes('SUMMARY:美股半日开盘 · 感恩节次日'));
+  assert.ok(unfolded.includes('LOCATION:交易 22:30 UTC+8（开盘）'));
+
+  assert.ok(unfolded.includes('UID:2026-11-27-EARLY_CLOSE_BLACK_FRIDAY-CLOSE@us-stock-calendar'));
+  assert.ok(unfolded.includes('DTSTART;TZID=America/New_York:20261127T130000'));
   assert.ok(unfolded.includes('DTEND;TZID=America/New_York:20261127T130000'));
-  assert.ok(unfolded.includes('SUMMARY:美股半日交易 · 感恩节次日'));
-  assert.ok(unfolded.includes('LOCATION:美东 11-27 13:00 提前收盘'));
-  assert.ok(unfolded.includes('2026-11-27 22:30 - 2026-11-28 02:00'));
+  assert.ok(unfolded.includes('SUMMARY:美股提前收盘 · 感恩节次日'));
+  assert.ok(unfolded.includes('LOCATION:半日交易 02:00 UTC+8（收盘）'));
+  assert.ok(unfolded.includes('BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT12H'));
+  assert.ok(unfolded.includes('BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT30M'));
   assert.ok(unfolded.includes('TRANSP:TRANSPARENT'));
 });
 

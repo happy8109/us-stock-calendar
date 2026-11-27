@@ -9,11 +9,15 @@
   },
   "titleTemplates": {
     "FULL_CLOSE": "US Market Closed · {name}",
-    "EARLY_CLOSE": "US Half-Day · {name}"
+    "EARLY_CLOSE": "US Half-Day Open · {name}"
   },
   "locationTemplates": {
-    "FULL_CLOSE": "Closed all day (ET {etDateShort} {openEt}–{closeRegularEt})",
-    "EARLY_CLOSE": "Early close at {closeEt} ET ({etDateShort})"
+    "FULL_CLOSE": "Closed all day",
+    "EARLY_CLOSE": "Trading {openEt} ET (Open)"
+  },
+  "earlyCloseEnd": {
+    "title": "US Early Close · {name}",
+    "location": "Half-day {closeEt} ET (Close)"
   },
   "descriptionLabels": {
     "statusPrefix": "Status",

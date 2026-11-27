@@ -69,6 +69,10 @@ export interface LocaleDictionary {
   statusLabels: Record<ClosureType, string>;
   titleTemplates: Record<ClosureType, string>;
   locationTemplates: Record<ClosureType, string>;
+  earlyCloseEnd: {
+    title: string;
+    location: string;
+  };
   descriptionLabels: LocaleDescriptionLabels;
   holidays: Record<string, string>;
 }
@@ -85,6 +89,19 @@ export interface BeijingSchedule {
   tzAbbr: 'UTC+8';
   closedRange: string;
   actualTrading: string | null;
+}
+
+export interface CalendarAlarmConfig {
+  /** 全天休市通知提前量（RFC 5545 DURATION，如 "-PT12H"） */
+  fullClose: string[];
+  /** 半日开盘通知提前量（如 "-PT30M"） */
+  earlyCloseOpen: string[];
+  /** 提前收盘通知提前量（如 "-PT30M"） */
+  earlyCloseEnd: string[];
+}
+
+export interface CalendarConfig {
+  alarms: CalendarAlarmConfig;
 }
 
 export interface LocalizedHolidayItem {

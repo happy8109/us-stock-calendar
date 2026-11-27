@@ -43,30 +43,45 @@ export function resolveHolidayName(event: HolidayEvent, locale: LocaleDictionary
   return locale.holidays[event.code] ?? event.rawName;
 }
 
-export function buildEventTitle(event: HolidayEvent, locale: LocaleDictionary): string {
+function buildTemplateVars(event: HolidayEvent, locale: LocaleDictionary): Record<string, string> {
   const name = resolveHolidayName(event, locale);
-  const closeEt = event.actualCloseEt ?? '13:00';
-  return interpolate(locale.titleTemplates[event.type], { name, closeEt });
-}
-
-/**
- * 生成 iPhone 日历第二行副标题（LOCATION），直接标出美东与北京的具体日期与时刻。
- */
-export function buildEventLocation(event: HolidayEvent, locale: LocaleDictionary): string {
   const closeEt = event.actualCloseEt ?? '13:00';
   const bjStart = convertEtToBeijing(event.date, event.regularOpenEt);
   const bjEnd = convertEtToBeijing(event.date, event.regularCloseEt);
   const bjEarlyEnd = convertEtToBeijing(event.date, closeEt);
 
-  return interpolate(locale.locationTemplates[event.type], {
+  return {
+    name,
     etDateShort: toMonthDay(event.date),
     openEt: event.regularOpenEt,
     closeRegularEt: event.regularCloseEt,
     closeEt,
+    bjStartTime: bjStart.time,
+    bjEndTime: bjEnd.time,
+    bjEarlyEndTime: bjEarlyEnd.time,
     bjStartShort: `${toMonthDay(bjStart.date)} ${bjStart.time}`,
     bjEndShort: `${toMonthDay(bjEnd.date)} ${bjEnd.time}`,
     bjEarlyEndShort: `${toMonthDay(bjEarlyEnd.date)} ${bjEarlyEnd.time}`,
-  });
+  };
+}
+
+export function buildEventTitle(event: HolidayEvent, locale: LocaleDictionary): string {
+  return interpolate(locale.titleTemplates[event.type], buildTemplateVars(event, locale));
+}
+
+/**
+ * 生成 iPhone 日历第二行副标题（LOCATION），直接标出具体日期与交易时段。
+ */
+export function buildEventLocation(event: HolidayEvent, locale: LocaleDictionary): string {
+  return interpolate(locale.locationTemplates[event.type], buildTemplateVars(event, locale));
+}
+
+export function buildEarlyCloseEndTitle(event: HolidayEvent, locale: LocaleDictionary): string {
+  return interpolate(locale.earlyCloseEnd.title, buildTemplateVars(event, locale));
+}
+
+export function buildEarlyCloseEndLocation(event: HolidayEvent, locale: LocaleDictionary): string {
+  return interpolate(locale.earlyCloseEnd.location, buildTemplateVars(event, locale));
 }
 
 export function localizeHolidayEvent(

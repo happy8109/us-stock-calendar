@@ -1,7 +1,7 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { HolidaySnapshot } from './types/holiday.js';
+import type { CalendarConfig, HolidaySnapshot } from './types/holiday.js';
 import { loadLocales } from './utils/i18n.js';
 import { buildApiFiles } from './generators/json-generator.js';
 import { generateIcsCalendar } from './generators/ics-generator.js';
@@ -9,8 +9,16 @@ import { generateIndexHtml } from './generators/html-generator.js';
 
 const ROOT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SNAPSHOT_PATH = resolve(ROOT_DIR, 'data', 'holidays.json');
+const CONFIG_PATH = resolve(ROOT_DIR, 'config', 'calendar.json');
 const LOCALES_DIR = resolve(ROOT_DIR, 'locales');
 const DIST_DIR = resolve(ROOT_DIR, 'dist');
+
+function loadCalendarConfig(): CalendarConfig | undefined {
+  if (!existsSync(CONFIG_PATH)) {
+    return undefined;
+  }
+  return JSON.parse(readFileSync(CONFIG_PATH, 'utf-8')) as CalendarConfig;
+}
 
 function writeDistFile(relativePath: string, content: string): void {
   const fullPath = resolve(DIST_DIR, relativePath);
@@ -21,6 +29,7 @@ function writeDistFile(relativePath: string, content: string): void {
 export function runBuild(): void {
   const snapshot = JSON.parse(readFileSync(SNAPSHOT_PATH, 'utf-8')) as HolidaySnapshot;
   const locales = loadLocales(LOCALES_DIR);
+  const calendarConfig = loadCalendarConfig();
 
   rmSync(DIST_DIR, { recursive: true, force: true });
   mkdirSync(DIST_DIR, { recursive: true });
@@ -38,6 +47,7 @@ export function runBuild(): void {
       holidays: snapshot.holidays,
       locale,
       updatedAt: snapshot.updatedAt,
+      alarms: calendarConfig?.alarms,
     });
     writeDistFile(`ics/${locale.lang}.ics`, allIcs);
     icsCount += 1;
@@ -49,6 +59,7 @@ export function runBuild(): void {
         locale,
         updatedAt: snapshot.updatedAt,
         yearSuffix: year,
+        alarms: calendarConfig?.alarms,
       });
       writeDistFile(`ics/${locale.lang}-${year}.ics`, yearIcs);
       icsCount += 1;
@@ -61,7 +72,7 @@ export function runBuild(): void {
 
   console.log(
     `[build] Generated dist/: locales=[${locales.map((l) => l.lang).join(', ')}], ` +
-      `years=[${snapshot.years.join(', ')}], jsonFiles=${Object.keys(apiFiles).length}, icsFiles=${icsCount}.`,
+    `years=[${snapshot.years.join(', ')}], jsonFiles=${Object.keys(apiFiles).length}, icsFiles=${icsCount}.`,
   );
 }
 
