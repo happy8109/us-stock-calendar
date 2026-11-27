@@ -80,7 +80,7 @@ test('foldIcsLine folds long UTF-8 Chinese text within 75 octets without corrupt
   assert.equal(folded.replace(/\r\n /g, ''), longLine);
 });
 
-test('generateIcsCalendar outputs RFC 5545 all-day events, LOCATION concrete dates, and dual-timezone notes', () => {
+test('generateIcsCalendar outputs RFC 5545 timed events, VTIMEZONE, LOCATION subtitle, and dual-timezone notes', () => {
   const zhCn = LOCALES.find((l) => l.lang === 'zh-CN');
   assert.ok(zhCn);
 
@@ -95,18 +95,20 @@ test('generateIcsCalendar outputs RFC 5545 all-day events, LOCATION concrete dat
   assert.equal(ics.replace(/\r\n/g, '').includes('\n'), false);
 
   const unfolded = ics.replace(/\r\n /g, '');
+  assert.ok(unfolded.includes('BEGIN:VTIMEZONE'));
+  assert.ok(unfolded.includes('TZID:America/New_York'));
   assert.ok(unfolded.includes('UID:2026-11-26-THANKSGIVING@us-stock-calendar'));
-  assert.ok(unfolded.includes('DTSTART;VALUE=DATE:20261126'));
-  assert.ok(unfolded.includes('DTEND;VALUE=DATE:20261127'));
+  assert.ok(unfolded.includes('DTSTART;TZID=America/New_York:20261126T093000'));
+  assert.ok(unfolded.includes('DTEND;TZID=America/New_York:20261126T160000'));
   assert.ok(unfolded.includes('SUMMARY:美股休市 · 感恩节'));
-  assert.ok(unfolded.includes('LOCATION:北京 11-26 22:30–11-27 05:00（美东 11-26）'));
+  assert.ok(unfolded.includes('LOCATION:全天休市（美东 11-26 09:30–16:00）'));
   assert.ok(unfolded.includes('2026-11-26 22:30 - 2026-11-27 05:00'));
 
-  // Early close all-day event + concise title + concrete-date LOCATION
-  assert.ok(unfolded.includes('DTSTART;VALUE=DATE:20261127'));
-  assert.ok(unfolded.includes('DTEND;VALUE=DATE:20261128'));
-  assert.ok(unfolded.includes('SUMMARY:美股提前收盘 · 感恩节次日'));
-  assert.ok(unfolded.includes('LOCATION:美东 11-27 13:00 收盘 · 北京 11-28 02:00'));
+  // Early close uses actual half-day trading window (09:30-13:00 ET) + concise title + LOCATION
+  assert.ok(unfolded.includes('DTSTART;TZID=America/New_York:20261127T093000'));
+  assert.ok(unfolded.includes('DTEND;TZID=America/New_York:20261127T130000'));
+  assert.ok(unfolded.includes('SUMMARY:美股半日交易 · 感恩节次日'));
+  assert.ok(unfolded.includes('LOCATION:美东 11-27 13:00 提前收盘'));
   assert.ok(unfolded.includes('2026-11-27 22:30 - 2026-11-28 02:00'));
   assert.ok(unfolded.includes('TRANSP:TRANSPARENT'));
 });

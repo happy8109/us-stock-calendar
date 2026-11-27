@@ -147,16 +147,18 @@ export interface HolidayEvent {
 
 ## 5. iPhone 日历 (`.ics`) 规范与时差换算设计 (RFC 5545)
 
-### 5.1 全天事件 + `LOCATION` 第二行具体日期副标题（零歧义、零截断）
-针对 iOS 原生日历跨午夜拆分及单行主标题截断特性，采用：
-- **全天事件（`VALUE=DATE`）**：`DTSTART;VALUE=DATE:YYYYMMDD`、`DTEND;VALUE=DATE:次日`，右侧统一显示「全天」，确保美东休市/半日市严格落在对应美东交易日，不跨日错位、不被拆成两天；
-- **精简主标题 (`SUMMARY`)**：去掉冗长后缀，彻底避免 iPhone 窄屏文字遮蔽：
-  - `zh-CN`：`美股休市 · 感恩节` / `美股提前收盘 · 感恩节次日`
-  - `zh-TW`：`美股休市 · 感恩節` / `美股提前收盤 · 感恩節次日`
-  - `en-US`：`US Market Closed · Thanksgiving Day` / `US Early Close · Day After Thanksgiving`
-- **第二行副标题 (`LOCATION`)**：利用 iOS 列表页原生第二行灰色副标题，直接标出美东与北京的**具体日期（`MM-DD`）与精确时刻**：
-  - 全天休市示例：`北京 11-26 22:30–11-27 05:00（美东 11-26）`
-  - 提前收盘示例：`美东 11-27 13:00 收盘 · 北京 11-28 02:00`
+### 5.1 精确时段（蓝色竖条）+ 精简主标题 + `LOCATION` 副标题
+为保留 iOS 列表页清晰的蓝色竖条、自动换算全球本地时区，并避免文字截断与日期错位，采用：
+- **精确时段（内置标准 `America/New_York` `VTIMEZONE`）**：
+  - **全天休市 (`FULL_CLOSE`)**：`09:30–16:00 America/New_York`（常规交易时段全天休市）；
+  - **提前收盘 (`EARLY_CLOSE`)**：`09:30–13:00 America/New_York`（当日实际半日交易时段，避免跑偏至次日凌晨才出现）；
+- **精简主标题 (`SUMMARY`)**：
+  - `zh-CN`：`美股休市 · 感恩节` / `美股半日交易 · 感恩节次日`
+  - `zh-TW`：`美股休市 · 感恩節` / `美股半日交易 · 感恩節次日`
+  - `en-US`：`US Market Closed · Thanksgiving Day` / `US Half-Day · Day After Thanksgiving`
+- **第二行副标题 (`LOCATION`)**：
+  - 全天休市示例：`全天休市（美东 11-26 09:30–16:00）`
+  - 提前收盘示例：`美东 11-27 13:00 提前收盘`
 
 ### 5.2 备注时差自动换算 (`DESCRIPTION`)
 程序根据事件日期自动判定美东夏令时（**EDT, UTC-4，与北京时差 12 小时**）或冬令时（**EST, UTC-5，与北京时差 13 小时**），在备注中全部采用完整具体日期（`YYYY-MM-DD HH:MM`）输出双时区对照：

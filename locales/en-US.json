@@ -9,11 +9,11 @@
   },
   "titleTemplates": {
     "FULL_CLOSE": "US Market Closed · {name}",
-    "EARLY_CLOSE": "US Early Close · {name}"
+    "EARLY_CLOSE": "US Half-Day · {name}"
   },
   "locationTemplates": {
-    "FULL_CLOSE": "ET {etDateShort} {openEt}–{closeRegularEt} · UTC+8 {bjStartShort}–{bjEndShort}",
-    "EARLY_CLOSE": "Close ET {etDateShort} {closeEt} · UTC+8 {bjEarlyEndShort}"
+    "FULL_CLOSE": "Closed all day (ET {etDateShort} {openEt}–{closeRegularEt})",
+    "EARLY_CLOSE": "Early close at {closeEt} ET ({etDateShort})"
   },
   "descriptionLabels": {
     "statusPrefix": "Status",
