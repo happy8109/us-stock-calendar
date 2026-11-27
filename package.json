@@ -11,7 +11,7 @@
     "sync": "tsx src/sync.ts",
     "build": "tsx src/build.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/run.ts"
   },
   "dependencies": {
     "cheerio": "^1.0.0"

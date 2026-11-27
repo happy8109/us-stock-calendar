@@ -1,0 +1,49 @@
+{
+  "lang": "zh-CN",
+  "displayName": "简体中文",
+  "calendarName": "美股休市日历",
+  "calendarDescription": "自动同步 NYSE / Nasdaq 全天休市与提前收盘（半日市）日历，内置美东与北京时间换算。",
+  "statusLabels": {
+    "FULL_CLOSE": "全天休市",
+    "EARLY_CLOSE": "提前收盘"
+  },
+  "titleTemplates": {
+    "FULL_CLOSE": "美股休市 · {name}",
+    "EARLY_CLOSE": "美股提前收盘({closeEt} ET) · {name}"
+  },
+  "descriptionLabels": {
+    "statusPrefix": "状态",
+    "fullCloseDetail": "美股全天休市（NYSE / Nasdaq）",
+    "earlyCloseDetail": "美股提前收盘（半日市，NYSE / Nasdaq）",
+    "etClosedLabel": "美东时间（{tzAbbr}, UTC{utcOffset}）",
+    "beijingClosedLabel": "北京时间（UTC+8）",
+    "tradingEtLabel": "当日交易（美东 {tzAbbr}）",
+    "tradingBeijingLabel": "当日交易（北京 UTC+8）",
+    "earlyCloseBeijingLabel": "提前休市时段（北京 UTC+8）",
+    "earlyCloseNote": "美东 {closeEt} 提前收盘",
+    "nextDayPrefix": "次日 ",
+    "sourceLabel": "来源",
+    "sourceNames": {
+      "NYSE": "NYSE 官方交易日历",
+      "RULE_FALLBACK": "美股法定休市规则校验",
+      "OVERRIDE": "交易所临时公告"
+    },
+    "defaultSourceName": "官方交易日历"
+  },
+  "holidays": {
+    "NEW_YEARS_DAY": "元旦",
+    "MLK_DAY": "马丁·路德·金纪念日",
+    "PRESIDENTS_DAY": "总统日",
+    "GOOD_FRIDAY": "耶稣受难日",
+    "MEMORIAL_DAY": "阵亡将士纪念日",
+    "JUNETEENTH": "六月节",
+    "INDEPENDENCE_DAY": "美国独立日",
+    "LABOR_DAY": "美国劳动节",
+    "THANKSGIVING": "感恩节",
+    "CHRISTMAS": "圣诞节",
+    "EARLY_CLOSE_INDEPENDENCE_EVE": "独立日前夕",
+    "EARLY_CLOSE_BLACK_FRIDAY": "感恩节次日",
+    "EARLY_CLOSE_CHRISTMAS_EVE": "平安夜",
+    "SPECIAL_CLOSURE": "临时休市"
+  }
+}

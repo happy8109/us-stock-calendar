@@ -1,0 +1,49 @@
+{
+  "lang": "en-US",
+  "displayName": "English",
+  "calendarName": "US Stock Market Holidays",
+  "calendarDescription": "NYSE & Nasdaq full-day closures and early closes (auto-updated with exact US Eastern trading hours).",
+  "statusLabels": {
+    "FULL_CLOSE": "Market Closed",
+    "EARLY_CLOSE": "Early Close"
+  },
+  "titleTemplates": {
+    "FULL_CLOSE": "US Market Closed · {name}",
+    "EARLY_CLOSE": "US Market Early Close ({closeEt} ET) · {name}"
+  },
+  "descriptionLabels": {
+    "statusPrefix": "Status",
+    "fullCloseDetail": "US Stock Market Closed All Day (NYSE / Nasdaq)",
+    "earlyCloseDetail": "US Stock Market Early Close (Half-Day, NYSE / Nasdaq)",
+    "etClosedLabel": "US Eastern ({tzAbbr}, UTC{utcOffset})",
+    "beijingClosedLabel": "Beijing Time (UTC+8)",
+    "tradingEtLabel": "Trading Hours ({tzAbbr})",
+    "tradingBeijingLabel": "Trading Hours (Beijing UTC+8)",
+    "earlyCloseBeijingLabel": "Early Closure Window (Beijing UTC+8)",
+    "earlyCloseNote": "Closes early at {closeEt} ET",
+    "nextDayPrefix": "Next Day ",
+    "sourceLabel": "Source",
+    "sourceNames": {
+      "NYSE": "NYSE Official Trading Calendar",
+      "RULE_FALLBACK": "US Stock Market Statutory Schedule",
+      "OVERRIDE": "Official Special Market Notice"
+    },
+    "defaultSourceName": "Official Market Calendar"
+  },
+  "holidays": {
+    "NEW_YEARS_DAY": "New Year's Day",
+    "MLK_DAY": "Martin Luther King, Jr. Day",
+    "PRESIDENTS_DAY": "Presidents' Day",
+    "GOOD_FRIDAY": "Good Friday",
+    "MEMORIAL_DAY": "Memorial Day",
+    "JUNETEENTH": "Juneteenth",
+    "INDEPENDENCE_DAY": "Independence Day",
+    "LABOR_DAY": "Labor Day",
+    "THANKSGIVING": "Thanksgiving Day",
+    "CHRISTMAS": "Christmas Day",
+    "EARLY_CLOSE_INDEPENDENCE_EVE": "Independence Day Eve",
+    "EARLY_CLOSE_BLACK_FRIDAY": "Day After Thanksgiving",
+    "EARLY_CLOSE_CHRISTMAS_EVE": "Christmas Eve",
+    "SPECIAL_CLOSURE": "Special Market Closure"
+  }
+}

@@ -5,9 +5,9 @@
 ---
 
 ## 📌 当前进行中任务基准 (Active Context)
-- **当前核心主线**：Milestone 1 已完成（技术栈、GitHub CLI 环境与开发指导文档定稿），待启动 Milestone 2（工程脚手架与 GitHub 仓库搭建）
-- **当前版本基准**：`0.1.0`（尚未创建 `package.json`）
-- **当前分支状态**：`未初始化 Git 仓库`（已通过 `gh` CLI 授权账号 `happy8109`，待初始化仓库并推送至 `happy8109/us-stock-calendar`）
+- **当前核心主线**：Milestone 1–6 全链路交付完成（免 Key NYSE 同步引擎、三语静态 JSON API、RFC 5545 iPhone `.ics` 订阅源、GitHub Actions 定时更新与 GitHub Pages 上线）
+- **当前版本基准**：`0.1.0`（源自 `package.json`）
+- **当前分支状态**：`main`（已推送至 `https://github.com/happy8109/us-stock-calendar` 并启用 GitHub Pages）
 
 ---
 

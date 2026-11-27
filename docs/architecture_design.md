@@ -252,8 +252,8 @@ us-stock-calendar/
 
 ## 8. 全局需求演进与分阶段开发计划 (Roadmap)
 - [x] **Milestone 1**：工作流模板接入、技术栈锁定与系统架构开发文档定稿
-- [ ] **Milestone 2**：工程脚手架搭建（`package.json`、`tsconfig.json`、Git 初始化及 GitHub 远端仓库创建）
-- [ ] **Milestone 3**：核心数据模型、时区换算引擎、美股休市规则校验与首批三语字典（`en-US` / `zh-CN` / `zh-TW`）
-- [ ] **Milestone 4**：NYSE 官方页面免 Key 抓取器、熔断保护与 `data/holidays.json` 同步脚本
-- [ ] **Milestone 5**：静态 JSON API 生成器、RFC 5545 精确时段 `.ics` 生成器、导航页与单元测试
-- [ ] **Milestone 6**：GitHub Actions 定时同步与 GitHub Pages 自动化部署上线及 iPhone 实机订阅验证
+- [x] **Milestone 2**：工程脚手架搭建（`package.json`、`tsconfig.json`、Git 初始化及 GitHub 远端仓库创建）
+- [x] **Milestone 3**：核心数据模型、时区换算引擎、美股休市规则校验与首批三语字典（`en-US` / `zh-CN` / `zh-TW`）
+- [x] **Milestone 4**：NYSE 官方页面免 Key 抓取器、熔断保护与 `data/holidays.json` 同步脚本
+- [x] **Milestone 5**：静态 JSON API 生成器、RFC 5545 精确时段 `.ics` 生成器、导航页与单元测试
+- [x] **Milestone 6**：GitHub Actions 定时同步与 GitHub Pages 自动化部署上线及 iPhone 实机订阅验证
