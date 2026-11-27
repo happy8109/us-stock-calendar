@@ -107,7 +107,7 @@ test('generateIcsCalendar outputs RFC 5545 timed events, VTIMEZONE, LOCATION sub
   assert.ok(unfolded.includes('DTSTART;TZID=America/New_York:20261126T093000'));
   assert.ok(unfolded.includes('DTEND;TZID=America/New_York:20261126T093000'));
   assert.ok(unfolded.includes('SUMMARY:美股休市 · 感恩节'));
-  assert.ok(unfolded.includes('LOCATION:全天休市'));
+  assert.ok(unfolded.includes('LOCATION:今晚不开盘（全天休市）'));
   assert.ok(unfolded.includes('2026-11-26 22:30 - 2026-11-27 05:00'));
 
   // Early close: opening anchor at 09:30 ET + separate closing anchor at 13:00 ET

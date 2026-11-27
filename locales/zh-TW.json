@@ -12,7 +12,7 @@
     "EARLY_CLOSE": "美股半日開盤 · {name}"
   },
   "locationTemplates": {
-    "FULL_CLOSE": "全天休市",
+    "FULL_CLOSE": "今晚不開盤（全天休市）",
     "EARLY_CLOSE": "交易 {bjStartTime} UTC+8（開盤）"
   },
   "earlyCloseEnd": {
