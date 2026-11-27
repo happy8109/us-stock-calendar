@@ -68,6 +68,7 @@ export interface LocaleDictionary {
   calendarDescription: string;
   statusLabels: Record<ClosureType, string>;
   titleTemplates: Record<ClosureType, string>;
+  locationTemplates: Record<ClosureType, string>;
   descriptionLabels: LocaleDescriptionLabels;
   holidays: Record<string, string>;
 }

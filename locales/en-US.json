@@ -9,7 +9,11 @@
   },
   "titleTemplates": {
     "FULL_CLOSE": "US Market Closed · {name}",
-    "EARLY_CLOSE": "US Market Early Close ({closeEt} ET) · {name}"
+    "EARLY_CLOSE": "US Early Close · {name}"
+  },
+  "locationTemplates": {
+    "FULL_CLOSE": "ET {etDateShort} {openEt}–{closeRegularEt} · UTC+8 {bjStartShort}–{bjEndShort}",
+    "EARLY_CLOSE": "Close ET {etDateShort} {closeEt} · UTC+8 {bjEarlyEndShort}"
   },
   "descriptionLabels": {
     "statusPrefix": "Status",

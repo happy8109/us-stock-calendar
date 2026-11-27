@@ -1,29 +1,12 @@
 import type { HolidayEvent, LocaleDictionary } from '../types/holiday.js';
-import { buildEventDescription, buildEventTitle } from '../utils/i18n.js';
+import {
+  buildEventDescription,
+  buildEventLocation,
+  buildEventTitle,
+} from '../utils/i18n.js';
 
 const CRLF = '\r\n';
 const MAX_LINE_OCTETS = 75;
-
-const AMERICA_NEW_YORK_VTIMEZONE = [
-  'BEGIN:VTIMEZONE',
-  'TZID:America/New_York',
-  'X-LIC-LOCATION:America/New_York',
-  'BEGIN:DAYLIGHT',
-  'TZOFFSETFROM:-0500',
-  'TZOFFSETTO:-0400',
-  'TZNAME:EDT',
-  'DTSTART:19700308T020000',
-  'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU',
-  'END:DAYLIGHT',
-  'BEGIN:STANDARD',
-  'TZOFFSETFROM:-0400',
-  'TZOFFSETTO:-0500',
-  'TZNAME:EST',
-  'DTSTART:19701101T020000',
-  'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU',
-  'END:STANDARD',
-  'END:VTIMEZONE',
-];
 
 /**
  * RFC 5545 文本转义。
@@ -79,12 +62,24 @@ function formatUtcTimestamp(isoTimestamp: string): string {
   );
 }
 
-function formatLocalDateTime(dateStr: string, timeStr: string): string {
-  return `${dateStr.replace(/-/g, '')}T${timeStr.replace(/:/g, '')}00`;
+function formatIcsDate(dateStr: string): string {
+  return dateStr.replace(/-/g, '');
 }
 
 /**
- * 生成符合 RFC 5545 规范、完美适配 iPhone 日历订阅的 .ics 文本。
+ * RFC 5545 全天事件的 DTEND 为独占次日日期（YYYYMMDD）。
+ */
+function formatNextIcsDate(dateStr: string): string {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const next = new Date(Date.UTC(year, month - 1, day + 1));
+  const pad2 = (n: number): string => String(n).padStart(2, '0');
+  return `${next.getUTCFullYear()}${pad2(next.getUTCMonth() + 1)}${pad2(next.getUTCDate())}`;
+}
+
+/**
+ * 生成符合 RFC 5545 规范、完美适配 iPhone 日历订阅的 .ics 文本：
+ * - 使用 VALUE=DATE 全天事件，避免跨午夜拆分与日期错位；
+ * - 使用精简 SUMMARY 防止窄屏截断，并通过 LOCATION 第二行副标题直接展示美东与北京具体日期时刻。
  */
 export function generateIcsCalendar(params: {
   holidays: HolidayEvent[];
@@ -104,26 +99,23 @@ export function generateIcsCalendar(params: {
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(calName)}`,
     `X-WR-CALDESC:${escapeIcsText(locale.calendarDescription)}`,
-    'X-WR-TIMEZONE:America/New_York',
     'REFRESH-INTERVAL;VALUE=DURATION:P1D',
     'X-PUBLISHED-TTL:PT24H',
-    ...AMERICA_NEW_YORK_VTIMEZONE,
   ];
 
   for (const event of holidays) {
-    const startEt =
-      event.type === 'EARLY_CLOSE' ? (event.actualCloseEt ?? '13:00') : event.regularOpenEt;
-    const endEt = event.regularCloseEt;
     const summary = buildEventTitle(event, locale);
+    const location = buildEventLocation(event, locale);
     const description = buildEventDescription(event, locale);
 
     lines.push(
       'BEGIN:VEVENT',
       `UID:${event.id}@us-stock-calendar`,
       `DTSTAMP:${dtStamp}`,
-      `DTSTART;TZID=America/New_York:${formatLocalDateTime(event.date, startEt)}`,
-      `DTEND;TZID=America/New_York:${formatLocalDateTime(event.date, endEt)}`,
+      `DTSTART;VALUE=DATE:${formatIcsDate(event.date)}`,
+      `DTEND;VALUE=DATE:${formatNextIcsDate(event.date)}`,
       `SUMMARY:${escapeIcsText(summary)}`,
+      `LOCATION:${escapeIcsText(location)}`,
       `DESCRIPTION:${escapeIcsText(description)}`,
       'TRANSP:TRANSPARENT',
       'STATUS:CONFIRMED',
